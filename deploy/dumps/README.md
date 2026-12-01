@@ -64,6 +64,10 @@ the small overlay overrides it. The base also requests 6 CPUs and 24 GiB of memo
 for default and ds4; the small overlay removes that CPU request and requests 6 GiB
 of memory. Changes apply to newly created jobs.
 
+Default and ds4 mount a memory-backed volume at `/dev/shm` with a 1 GiB limit
+for PostgreSQL dynamic shared memory. The volume uses memory as PostgreSQL
+writes to it. The small job uses the container runtime's default `/dev/shm`.
+
 Successful and failed jobs are automatically deleted (`successfulJobsHistoryLimit: 0`
 and `failedJobsHistoryLimit: 0`),
 along with their pods and ephemeral volume claims. The `gp3-csi` storage class

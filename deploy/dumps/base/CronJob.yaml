@@ -130,10 +130,16 @@ spec:
                 - mountPath: /mnt/data/builder
                   name: builder
                   readOnly: false
+                - mountPath: /dev/shm
+                  name: postgres-shm
           volumes:
             - name: config
               configMap:
                 name: trustify-dumps-import-config
+            - name: postgres-shm
+              emptyDir:
+                medium: Memory
+                sizeLimit: 1Gi
             - name: builder
               ephemeral:
                 volumeClaimTemplate:

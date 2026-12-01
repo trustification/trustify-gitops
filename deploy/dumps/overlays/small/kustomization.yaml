@@ -23,6 +23,8 @@ patches:
                 nodeSelector: null
                 tolerations: null
                 volumes:
+                  - name: postgres-shm
+                    $patch: delete
                   - name: builder
                     ephemeral:
                       volumeClaimTemplate:
@@ -33,6 +35,9 @@ patches:
                               storage: 16Gi
                 containers:
                   - name: run
+                    volumeMounts:
+                      - mountPath: /dev/shm
+                        $patch: delete
                     resources:
                       requests:
                         cpu: null
