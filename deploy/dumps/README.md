@@ -80,11 +80,13 @@ between runs. Retaining a completed or failed pod also retains its ephemeral
 volume claim and backing EBS volume, even when no worker is using it. Artifacts
 and failure logs are uploaded to S3, so keeping these volumes is unnecessary.
 
-The base requests a database connection pool of 8–32 connections; small keeps
-2–4 connections. These variables are read by the embedded database setup used by
-`xtask generate-dump`.
+The embedded database setup used by `xtask generate-dump` reads
+`TRUSTD_DB_MIN_CONN` and `TRUSTD_DB_MAX_CONN`. See the
+[base CronJob](base/CronJob.yaml) and [small overlay](overlays/small/kustomization.yaml)
+for the configured pool sizes.
 
-Default and ds4 use 2 correlation workers (`TRUSTD_CORRELATION_WORKERS`),
+Default and ds4 set the correlation worker count in the base CronJob
+(`TRUSTD_CORRELATION_WORKERS`). They also use
 256 MiB PostgreSQL work memory for correlation transactions
 (`TRUSTD_CORRELATION_WORK_MEM`), and an 8 GiB WAL checkpoint target
 (`TRUSTD_EMBEDDED_PG_SETTINGS=max_wal_size=8GB`). Small keeps the upstream defaults
