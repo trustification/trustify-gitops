@@ -43,7 +43,7 @@ validates the chart with its registered external schemas.
 
 ## Correlation tuning
 
-`values.yaml` sets four correlation workers per API instance and `256MiB` of
+`values.yaml` sets two correlation workers per API instance and `256MiB` of
 transaction-local PostgreSQL `work_mem` through `modules.server.extraEnv`.
 The chart version selected in `argocd/trustify/application.yaml` supports
 `modules.server.extraEnv` and renders both settings into the API deployment.
@@ -59,8 +59,7 @@ Workers share advisory extraction, refresh, and verdict work. The importer
 concurrency setting controls import jobs and does not increase correlation
 workers. Watch the correlation freshness API, RDS CPU, memory, and temporary
 disk usage when tuning: `work_mem` is per query operation and several operations
-can allocate it per worker. Four workers and `256MiB` are initial settings to
-measure, rather than a guaranteed memory bound or throughput improvement.
+can allocate it per worker.
 
 The running image can also reject verdict publication when the global revision
 changes during computation. If logs report `the verdict revision changed during
