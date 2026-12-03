@@ -44,7 +44,7 @@ spec:
                 - name: TRUSTD_DB_MAX_CONN
                   value: "32"
                 - name: TRUSTD_CORRELATION_WORKERS
-                  value: "4"
+                  value: "2"
                 - name: TRUSTD_CORRELATION_WORK_MEM
                   value: "256MiB"
                 - name: TRUSTD_EMBEDDED_PG_SETTINGS

@@ -84,7 +84,7 @@ The base requests a database connection pool of 8–32 connections; small keeps
 2–4 connections. These variables are read by the embedded database setup used by
 `xtask generate-dump`.
 
-Default and ds4 use 4 correlation workers (`TRUSTD_CORRELATION_WORKERS`),
+Default and ds4 use 2 correlation workers (`TRUSTD_CORRELATION_WORKERS`),
 256 MiB PostgreSQL work memory for correlation transactions
 (`TRUSTD_CORRELATION_WORK_MEM`), and an 8 GiB WAL checkpoint target
 (`TRUSTD_EMBEDDED_PG_SETTINGS=max_wal_size=8GB`). Small keeps the upstream defaults
