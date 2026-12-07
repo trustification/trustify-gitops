@@ -92,12 +92,19 @@ class CatalogTests(unittest.TestCase):
                 )}},
             }[path],
         )
-        s3 = SimpleNamespace(get_paginator=lambda _: SimpleNamespace(paginate=lambda **_: []))
+        s3 = SimpleNamespace(get_paginator=lambda _: SimpleNamespace(paginate=lambda **_: [{
+            "Contents": [
+                {"Key": "20261207T060000Z/dump.sql.xz"},
+                {"Key": "20261207T060000Z/dump.sql.xz.sha256"},
+            ],
+        }]))
         response = create_app(kube, s3, observe=False).test_client().get("/?dataset=small")
         self.assertEqual(response.status_code, 200)
         self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
         self.assertIn(b"Dataset dumps", response.data)
         self.assertIn(b"&lt;script&gt;unsafe&lt;/script&gt;", response.data)
+        self.assertIn(b"<th>Dump ID</th>", response.data)
+        self.assertIn(b"<code>20261207T060000Z</code>", response.data)
 
 
 if __name__ == "__main__":

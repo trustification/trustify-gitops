@@ -46,6 +46,7 @@ th, td { padding: .85rem 1rem; border-bottom: 1px solid var(--line); }
 th { background: #eaf0f2; color: #324c5e; }
 tr:last-child td { border-bottom: 0; }
 td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td code { white-space: nowrap; }
 .files { display: flex; flex-wrap: wrap; gap: .45rem .9rem; }
 .files span { white-space: nowrap; }
 .files a + a { font-size: .72rem; color: var(--muted); margin-left: .14rem; }

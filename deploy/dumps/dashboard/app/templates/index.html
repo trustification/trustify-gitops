@@ -48,17 +48,17 @@
       </nav>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Uploaded</th><th>Dataset</th><th>Downloads</th></tr></thead>
+          <thead><tr><th>Uploaded</th><th>Dump ID</th><th>Dataset</th><th>Downloads</th></tr></thead>
           <tbody>
             {% for stamp, dataset, available in entries %}
-              <tr><td>{{ stamp_date(stamp) }}</td><td>{{ datasets[dataset][0] }}</td><td><div class="files">
+              <tr><td>{{ stamp_date(stamp) }}</td><td><code>{{ stamp }}</code></td><td>{{ datasets[dataset][0] }}</td><td><div class="files">
                 {% for name, label in files.items() if name in available %}
                   <span><a href="{{ url_for('download', dataset=dataset, key=available[name]) }}">{{ label }}</a>
                     <a href="{{ url_for('download', dataset=dataset, key=available[name ~ '.sha256']) }}" aria-label="{{ label }} SHA-256 checksum">SHA-256</a></span>
                 {% endfor %}
               </div></td></tr>
             {% else %}
-              <tr><td colspan="3">{{ 'No dumps available to display.' if warnings else 'No generated dumps found.' }}</td></tr>
+              <tr><td colspan="4">{{ 'No dumps available to display.' if warnings else 'No generated dumps found.' }}</td></tr>
             {% endfor %}
           </tbody>
         </table>
