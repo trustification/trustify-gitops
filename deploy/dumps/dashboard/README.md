@@ -37,8 +37,8 @@ process.
 The S3 identity needs `s3:ListBucket` on `trustify-dumps`, `trustify-dumps-ds4`,
 and `trustify-dumps-small`, and `s3:GetObject` on their objects. The dashboard
 shows cluster status even while the catalog credentials are unavailable.
-Restart the Deployment after creating or rotating this Secret so the process
-reads the updated credentials.
+OpenShift refreshes the mounted Secret when it changes, and the dashboard reads
+it on the next request.
 
 A push to `main` changes the desired state in Argo CD. The chart derives the
 image tag from the build inputs and target architecture. If that tag is absent, a sync hook starts an

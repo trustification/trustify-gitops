@@ -29,6 +29,7 @@ DUMP_KEY = re.compile(rf"({TIMESTAMP})/([^/]+)")
 FAILURE_KEY = re.compile(rf"failed/({TIMESTAMP})/job\.log\.xz")
 STATE_NAME = "dump-dashboard-history"
 SERVICE_ACCOUNT = Path("/var/run/secrets/kubernetes.io/serviceaccount")
+S3_CREDENTIALS = Path("/var/run/dump-s3")
 LOG = logging.getLogger(__name__)
 
 
@@ -285,15 +286,20 @@ def approved_download(key):
     return bool(match and match[2].removesuffix(".sha256") in FILES)
 
 
+def s3_client():
+    return Session(
+        aws_access_key_id=(S3_CREDENTIALS / "access_key_id").read_text().strip(),
+        aws_secret_access_key=(S3_CREDENTIALS / "secret_access_key").read_text().strip(),
+    ).client("s3", region_name="eu-west-1", config=Config(
+        signature_version="s3v4", connect_timeout=4, read_timeout=8,
+        retries={"total_max_attempts": 2}, s3={"addressing_style": "virtual"},
+    ))
+
+
 def create_app(kube=None, s3=None, *, observe=True):
     app = Flask(__name__)
     if kube is None:
         kube = Kubernetes()
-    if s3 is None:
-        s3 = Session().client("s3", region_name="eu-west-1", config=Config(
-            signature_version="s3v4", connect_timeout=4, read_timeout=8,
-            retries={"total_max_attempts": 2}, s3={"addressing_style": "virtual"},
-        ))
     history = FailureHistory(kube)
     if observe:
         history.start()
@@ -318,9 +324,15 @@ def create_app(kube=None, s3=None, *, observe=True):
         page_number = max(1, request.args.get("page", 1, type=int))
         catalogs = {}
         warnings = []
+        try:
+            client = s3 if s3 is not None else s3_client()
+        except OSError:
+            client = None
+            warnings.append("Dump catalog credentials unavailable.")
         with ThreadPoolExecutor(max_workers=4) as executor:
             status = executor.submit(load_cluster, kube)
-            pending = {key: executor.submit(artifact_catalog, s3, bucket) for key, bucket in BUCKETS.items()}
+            pending = {key: executor.submit(artifact_catalog, client, bucket)
+                       for key, bucket in BUCKETS.items()} if client is not None else {}
             try:
                 current, failures, pod_phases, observed = status.result()
             except Exception:
@@ -354,7 +366,8 @@ def create_app(kube=None, s3=None, *, observe=True):
             abort(404)
         params = {"Bucket": BUCKETS[dataset], "Key": key}
         try:
-            location = s3.generate_presigned_url("get_object", Params=params, ExpiresIn=900)
+            client = s3 if s3 is not None else s3_client()
+            location = client.generate_presigned_url("get_object", Params=params, ExpiresIn=900)
         except Exception:
             LOG.exception("Could not sign an artifact download")
             abort(503)

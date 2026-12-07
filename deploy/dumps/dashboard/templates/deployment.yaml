@@ -23,18 +23,10 @@ spec:
           env:
             - name: AWS_EC2_METADATA_DISABLED
               value: "true"
-            - name: AWS_ACCESS_KEY_ID
-              valueFrom:
-                secretKeyRef:
-                  name: dump-dashboard-s3
-                  key: access_key_id
-                  optional: true
-            - name: AWS_SECRET_ACCESS_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: dump-dashboard-s3
-                  key: secret_access_key
-                  optional: true
+          volumeMounts:
+            - name: s3
+              mountPath: /var/run/dump-s3
+              readOnly: true
           readinessProbe:
             exec:
               command: ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=2).close()"]
@@ -86,6 +78,10 @@ spec:
             capabilities:
               drop: [ALL]
       volumes:
+        - name: s3
+          secret:
+            secretName: dump-dashboard-s3
+            optional: true
         - name: serving-cert
           secret:
             secretName: dump-dashboard-tls
