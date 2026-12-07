@@ -1,0 +1,142 @@
+{{- $tag := include "dashboard.imageTag" . }}
+{{- $source := include "dashboard.source" . | fromJson }}
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: dump-dashboard
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dump-dashboard-build-source
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  {{- range $path, $contents := $source }}
+  {{ $path | replace "/" "_" }}: {{ $contents | quote }}
+  {{- end }}
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: dump-dashboard
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  source:
+    binary: {}
+    type: Binary
+  strategy:
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+    type: Docker
+  output:
+    to:
+      kind: ImageStreamTag
+      name: dump-dashboard:{{ $tag }}
+  runPolicy: SerialLatestOnly
+  successfulBuildsHistoryLimit: 2
+  failedBuildsHistoryLimit: 3
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dump-dashboard-build
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dump-dashboard-build
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+rules:
+  - apiGroups: [build.openshift.io]
+    resources: [buildconfigs]
+    resourceNames: [dump-dashboard]
+    verbs: [get]
+  - apiGroups: [build.openshift.io]
+    resources: [buildconfigs/instantiatebinary]
+    resourceNames: [dump-dashboard]
+    verbs: [create]
+  - apiGroups: [build.openshift.io]
+    resources: [builds, builds/log]
+    verbs: [get, list, watch]
+  - apiGroups: [image.openshift.io]
+    resources: [imagestreamtags]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dump-dashboard-build
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: dump-dashboard-build
+subjects:
+  - kind: ServiceAccount
+    name: dump-dashboard-build
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dump-dashboard-build
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      serviceAccountName: dump-dashboard-build
+      restartPolicy: Never
+      containers:
+        - name: build
+          image: quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:6d6cb798e8b61d78106243dcdc7eb9e78413ba832ad835107261551c0be53158
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              export HOME=/tmp
+              tag=dump-dashboard:{{ $tag }}
+              if oc get imagestreamtag "$tag" >/dev/null 2>&1; then
+                printf 'Image %s already exists\n' "$tag"
+                exit 0
+              fi
+              source_dir=$(mktemp -d)
+              {{- range $path, $_ := $source }}
+              install -D "/source/{{ $path }}" "$source_dir/{{ $path }}"
+              {{- end }}
+              oc start-build dump-dashboard --from-dir="$source_dir" --follow --wait
+              oc get imagestreamtag "$tag"
+          volumeMounts:
+            - name: source
+              mountPath: /source
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - name: source
+          configMap:
+            name: dump-dashboard-build-source
+            items:
+              {{- range $path, $_ := $source }}
+              - key: {{ $path | replace "/" "_" }}
+                path: {{ $path }}
+              {{- end }}

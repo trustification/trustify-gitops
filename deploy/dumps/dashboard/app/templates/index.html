@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trustify Datasets</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <header><div class="shell"><span class="brand">Trustify</span><a href="/">Dump dashboard</a></div></header>
+  <main class="shell">
+    <div class="title"><h1>Dataset dumps</h1><a class="refresh" href="">Refresh</a></div>
+    <p class="updated">Checked {{ date(checked) }}{% if observed %} · Tracking OpenShift failures since {{ date(observed) }}{% endif %}</p>
+    {% for warning in warnings %}<p class="notice" role="status">{{ warning }}</p>{% endfor %}
+    <section class="cards" aria-label="Generator status">
+      {% for card in cards %}
+        <article class="card">
+          <div class="card-heading"><h2>{{ card.name }}</h2><span class="status {{ card.status.split()[0]|lower }}">{{ card.status }}</span></div>
+          <dl>
+            <dt>Last scheduled</dt><dd>{{ date(card.scheduled) }}</dd>
+            <dt>Last successful</dt><dd>{{ date(card.success) }}</dd>
+            {% if card.active %}<dt>Active job</dt><dd>{{ card.active }}</dd>{% endif %}
+            <dt>Most recent failure</dt>
+            <dd>
+              {% if card.failure %}
+                <strong>{{ card.failure.reason }}</strong> · {{ date(card.failure.time) }}
+                {% if card.failure.message %}<div class="detail">{{ card.failure.message }}</div>{% endif %}
+                {% if card.log %}
+                  <div><a href="{{ url_for('download', dataset=card.dataset, key=card.log.key) }}">
+                    {{ 'Download failure log' if card.log == card.failure else 'Most recent uploaded failure log' }}
+                  </a></div>
+                {% endif %}
+              {% else %}
+                No failure recorded
+              {% endif %}
+            </dd>
+          </dl>
+        </article>
+      {% endfor %}
+    </section>
+    <section class="artifacts" aria-labelledby="dumps">
+      <h2 id="dumps">Generated dumps</h2>
+      <nav class="filters" aria-label="Dataset filter">
+        <a href="{{ url_for('index') }}"{% if selected == 'all' %} aria-current="page"{% endif %}>All datasets</a>
+        {% for dataset, (name, _) in datasets.items() %}
+          <a href="{{ url_for('index', dataset=dataset) }}"{% if selected == dataset %} aria-current="page"{% endif %}>{{ name }}</a>
+        {% endfor %}
+      </nav>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Uploaded</th><th>Dataset</th><th>Downloads</th></tr></thead>
+          <tbody>
+            {% for stamp, dataset, available in entries %}
+              <tr><td>{{ stamp_date(stamp) }}</td><td>{{ datasets[dataset][0] }}</td><td><div class="files">
+                {% for name, label in files.items() if name in available %}
+                  <span><a href="{{ url_for('download', dataset=dataset, key=available[name]) }}">{{ label }}</a>
+                    <a href="{{ url_for('download', dataset=dataset, key=available[name ~ '.sha256']) }}" aria-label="{{ label }} SHA-256 checksum">SHA-256</a></span>
+                {% endfor %}
+              </div></td></tr>
+            {% else %}
+              <tr><td colspan="3">{{ 'No dumps available to display.' if warnings else 'No generated dumps found.' }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pages > 1 %}
+        <nav class="pagination" aria-label="Pages">
+          {% if page > 1 %}<a href="{{ url_for('index', dataset=selected, page=page-1) }}">Previous</a>{% endif %}
+          <span>Page {{ page }} of {{ pages }}</span>
+          {% if page < pages %}<a href="{{ url_for('index', dataset=selected, page=page+1) }}">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

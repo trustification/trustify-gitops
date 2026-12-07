@@ -1,6 +1,6 @@
 # Trustify dump generation
 
-Artifacts: <https://serve-trustify-dumps.apps.cluster.trustification.rocks/>
+See the [dump dashboard](dashboard/README.md) for generator status, failures, and artifact downloads.
 
 
 Manifests are managed with [Kustomize](https://kustomize.io/) (built into `kubectl` and `oc`)
@@ -69,8 +69,9 @@ PostgreSQL uses `/dev/shm` for dynamic shared memory. A memory-backed mount
 consumes RAM as PostgreSQL writes to it. Correlation `work_mem` applies per sort
 or hash operation, and WAL can exceed the `max_wal_size` checkpoint target.
 
-Job history limits clean up finished jobs so their ephemeral volume claims and
-backing EBS volumes do not accrue storage costs between runs. Uploaded dump
+Successful Jobs are cleaned up immediately. The latest failed Job is retained
+for up to one hour so the dashboard can record its failure. After cleanup,
+its ephemeral volume claim and backing EBS volume are released. Uploaded dump
 artifacts and failure logs remain in S3.
 
 Job deadlines cover scheduling, execution, and retries. Deadline termination,

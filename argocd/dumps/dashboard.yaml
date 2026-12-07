@@ -1,0 +1,60 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: dump-dashboard
+  namespace: trustify-gitops
+spec:
+  sourceRepos:
+    - https://github.com/trustification/trustify-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: trustify-dumps
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+    - group: apps
+      kind: Deployment
+    - group: batch
+      kind: Job
+    - group: build.openshift.io
+      kind: BuildConfig
+    - group: image.openshift.io
+      kind: ImageStream
+    - group: rbac.authorization.k8s.io
+      kind: Role
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+    - group: route.openshift.io
+      kind: Route
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dump-dashboard
+  namespace: trustify-gitops
+spec:
+  project: dump-dashboard
+  source:
+    repoURL: https://github.com/trustification/trustify-gitops.git
+    targetRevision: main
+    path: deploy/dumps/dashboard
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: trustify-dumps
+  ignoreDifferences:
+    - group: ""
+      kind: ConfigMap
+      name: dump-dashboard-history
+      jsonPointers:
+        - /data
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
