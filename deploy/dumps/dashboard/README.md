@@ -41,7 +41,7 @@ Restart the Deployment after creating or rotating this Secret so the process
 reads the updated credentials.
 
 A push to `main` changes the desired state in Argo CD. The chart derives the
-image tag from the build inputs. If that tag is absent, a sync hook starts an
+image tag from the build inputs and target architecture. If that tag is absent, a sync hook starts an
 OpenShift binary build using the exact files from the synced revision. Argo CD
 waits for the image before applying the Deployment. A failed build blocks the
 rollout. An unchanged build can reuse the existing image.

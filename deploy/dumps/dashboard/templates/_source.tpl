@@ -7,5 +7,5 @@
 {{- end -}}
 
 {{- define "dashboard.imageTag" -}}
-{{- include "dashboard.source" . | sha256sum | trunc 24 | printf "src-%s" -}}
+{{- printf "%s-%s" .Values.architecture (include "dashboard.source" . | sha256sum | trunc 24) -}}
 {{- end -}}

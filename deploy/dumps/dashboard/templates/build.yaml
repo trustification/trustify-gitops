@@ -25,6 +25,8 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
 spec:
+  nodeSelector:
+    kubernetes.io/arch: {{ .Values.architecture }}
   source:
     binary: {}
     type: Binary
@@ -97,6 +99,8 @@ spec:
   activeDeadlineSeconds: 900
   template:
     spec:
+      nodeSelector:
+        kubernetes.io/arch: {{ .Values.architecture }}
       serviceAccountName: dump-dashboard-build
       restartPolicy: Never
       containers:

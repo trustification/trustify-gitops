@@ -14,6 +14,8 @@ spec:
       labels:
         app.kubernetes.io/name: dump-dashboard
     spec:
+      nodeSelector:
+        kubernetes.io/arch: {{ .Values.architecture }}
       serviceAccountName: dump-dashboard
       containers:
         - name: dashboard
