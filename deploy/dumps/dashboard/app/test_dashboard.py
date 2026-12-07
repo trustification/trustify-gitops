@@ -98,13 +98,22 @@ class CatalogTests(unittest.TestCase):
                 {"Key": "20261207T060000Z/dump.sql.xz.sha256"},
             ],
         }]))
-        response = create_app(kube, s3, observe=False).test_client().get("/?dataset=small")
+        client = create_app(kube, s3, observe=False).test_client()
+        response = client.get("/?dataset=small")
         self.assertEqual(response.status_code, 200)
         self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
         self.assertIn(b"Dataset dumps", response.data)
         self.assertIn(b"&lt;script&gt;unsafe&lt;/script&gt;", response.data)
         self.assertIn(b"<th>Dump ID</th>", response.data)
         self.assertIn(b"<code>20261207T060000Z</code>", response.data)
+        default = client.get("/").data
+        self.assertIn(b'href="/?dataset=default" aria-current="page"', default)
+        self.assertIn(b'dataset=default&amp;key=', default)
+        self.assertNotIn(b'dataset=small&amp;key=', default)
+        all_datasets = client.get("/?dataset=all").data
+        self.assertIn(b'href="/?dataset=all" aria-current="page"', all_datasets)
+        self.assertIn(b'dataset=default&amp;key=', all_datasets)
+        self.assertIn(b'dataset=small&amp;key=', all_datasets)
 
 
 if __name__ == "__main__":

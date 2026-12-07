@@ -41,7 +41,7 @@
     <section class="artifacts" aria-labelledby="dumps">
       <h2 id="dumps">Generated dumps</h2>
       <nav class="filters" aria-label="Dataset filter">
-        <a href="{{ url_for('index') }}"{% if selected == 'all' %} aria-current="page"{% endif %}>All datasets</a>
+        <a href="{{ url_for('index', dataset='all') }}"{% if selected == 'all' %} aria-current="page"{% endif %}>All datasets</a>
         {% for dataset, (name, _) in datasets.items() %}
           <a href="{{ url_for('index', dataset=dataset) }}"{% if selected == dataset %} aria-current="page"{% endif %}>{{ name }}</a>
         {% endfor %}

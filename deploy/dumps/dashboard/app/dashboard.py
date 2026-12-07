@@ -318,9 +318,9 @@ def create_app(kube=None, s3=None, *, observe=True):
 
     @app.get("/")
     def index():
-        selected = request.args.get("dataset", "all")
-        if selected not in DATASETS:
-            selected = "all"
+        selected = request.args.get("dataset", "default")
+        if selected != "all" and selected not in DATASETS:
+            selected = "default"
         page_number = max(1, request.args.get("page", 1, type=int))
         catalogs = {}
         warnings = []
