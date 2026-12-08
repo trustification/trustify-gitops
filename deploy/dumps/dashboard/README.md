@@ -1,8 +1,8 @@
 # Dump dashboard
 
 The dashboard runs in `trustify-dumps` at the host reported by
-`oc get route dump-dashboard -n trustify-dumps`. OpenShift sign-in checks that
-the signed-in user can read the dashboard Service in that namespace.
+`oc get route dump-dashboard -n trustify-dumps`. Anyone who signs in through
+the cluster's OpenShift OAuth can view the dashboard and download dumps.
 
 Flask reads CronJob status and the S3 catalog when a page is requested. Kubernetes
 watches record terminal Job failures and CronJob creation failures in the

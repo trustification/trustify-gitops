@@ -47,7 +47,7 @@ spec:
           args:
             - --provider=openshift
             - --openshift-service-account=dump-dashboard
-            - '--openshift-sar={"namespace":"trustify-dumps","verb":"get","resource":"services","resourceName":"dump-dashboard"}'
+            - --scope=user:info
             - --http-address=
             - --https-address=:8443
             - --upstream=http://127.0.0.1:8080
