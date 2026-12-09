@@ -2,9 +2,9 @@
 # trustify-installation. Only public OIDC identifiers are literal values here.
 appDomain: -trustify.apps.cluster.trustification.rocks
 image:
-  # Upstream main faa61f377a747af7c26642b2372df35d5ccd0ad9.
-  # Published by https://github.com/guacsec/trustify/actions/runs/48036277909
-  fullName: ghcr.io/guacsec/trustd@sha256:eca90aac03cb5235685834dfb30b899b86f698f11dec0bd46a5a48a4d1a80650
+  # Upstream main 6f61a80f9bd758840ff922c50a2d7cd5f1290a28.
+  # Published by https://github.com/guacsec/trustify/actions/runs/48262183024
+  fullName: ghcr.io/guacsec/trustd@sha256:11691ab79b6822b39594ca004c43b50714d10dd4c8a69d8f013d455f874ea71a
 openshift:
   enabled: true
   useServiceCa: true
