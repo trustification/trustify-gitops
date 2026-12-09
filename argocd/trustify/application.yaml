@@ -8,7 +8,7 @@ spec:
   project: trustify
   sources:
     - repoURL: https://guacsec.github.io/trustify-helm-charts/
-      targetRevision: 0.3.4
+      targetRevision: 0.3.6
       chart: trustify
       helm:
         releaseName: trustify

@@ -8,7 +8,7 @@ and network policies.
 
 ## Sources and ownership
 
-`argocd/trustify/application.yaml` selects upstream Helm chart version `0.3.4`
+`argocd/trustify/application.yaml` selects upstream Helm chart version `0.3.6`
 from `https://guacsec.github.io/trustify-helm-charts/`. Its second
 source supplies this repository's values (`ref: values`, with no `path`). The
 application image is pinned to the digest recorded in `values.yaml`.
@@ -47,9 +47,8 @@ validates the chart with its registered external schemas.
 transaction-local PostgreSQL `work_mem` through `modules.server.extraEnv`.
 The chart version selected in `argocd/trustify/application.yaml` supports
 `modules.server.extraEnv` and renders both settings into the API deployment.
-After confirming chart `0.3.4` is published and merging these values, apply the
-updated AppProject and Application registrations so Argo CD can use the Helm
-repository and chart version:
+When changing the chart repository or version, apply the corresponding AppProject
+and Application registrations after merging them:
 
 ```sh
 oc apply -f argocd/trustify/project.yaml -f argocd/trustify/application.yaml
