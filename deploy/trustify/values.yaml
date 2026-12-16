@@ -2,9 +2,9 @@
 # trustify-installation. Only public OIDC identifiers are literal values here.
 appDomain: -trustify.apps.cluster.trustification.rocks
 image:
-  # Upstream main 74a1961d21c09d56cf0adaf306dc75e4028edad6.
-  # Published by https://github.com/guacsec/trustify/actions/runs/49298432699
-  fullName: ghcr.io/guacsec/trustd@sha256:e54af2326b1a318b9a880f5f450b07d66b74618ac6ecaf119a91d0c4a17ddea9
+  # Advisory correlation trial from https://github.com/guacsec/trustify/pull/3036.
+  # Built from 6cb27d2189eef14b0391a8873ac85aa0f8339515 with the Cognito fix from PR #3038.
+  fullName: image-registry.openshift-image-registry.svc:5000/trustify/trustd-pr3036@sha256:89e312bd88d9aed289716ac32643960db59b7bcde9d1344fe4b67b0b829391cf
 openshift:
   enabled: true
   useServiceCa: true
@@ -75,9 +75,6 @@ modules:
     enabled: false
   migrateDatabase:
     enabled: true
-    # Keep the migrator that applied the concurrent score index during the PR #3036 trial.
-    image:
-      fullName: image-registry.openshift-image-registry.svc:5000/trustify/trustd-pr3036@sha256:d4d452eff78d67a1a4c2aa8ee3ceda354e06ae009b8acdd84ffc334330a5e294
   server:
     replicas: 2
     # Per API instance; measure RDS memory and queue throughput when tuning.
