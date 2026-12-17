@@ -3,8 +3,8 @@
 appDomain: -trustify.apps.cluster.trustification.rocks
 image:
   # Advisory correlation trial from https://github.com/guacsec/trustify/pull/3036.
-  # OpenShift builds from b0bd0e572ca1b6e74ff53090d9818decbe90d522 include the Cognito fix from PR #3038.
-  fullName: image-registry.openshift-image-registry.svc:5000/trustify/trustd-pr3036@sha256:28ae39de7b7a2a10e80db6bd93edf417fccf081aa0516a09904431ab727565c4
+  # OpenShift builds from b2fe5454d2af6e0bdf975003de86690184049bb7 include the Cognito fix from PR #3038.
+  fullName: image-registry.openshift-image-registry.svc:5000/trustify/trustd-pr3036@sha256:f892ec97ef182fbea8e240fefbf3650311c614a777b61475a2a1887b8a6f4ebc
 openshift:
   enabled: true
   useServiceCa: true
@@ -81,8 +81,6 @@ modules:
     extraEnv:
       - name: TRUSTD_CORRELATION_WORKERS
         value: "1"
-      - name: TRUSTD_CORRELATION_ADVISORY_PAIR_LOCKS
-        value: "true"
       - name: TRUSTD_CORRELATION_MATCH_BATCH
         value: "10000"
       - name: TRUSTD_CORRELATION_WORK_MEM
