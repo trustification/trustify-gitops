@@ -3,8 +3,8 @@
 appDomain: -trustify.apps.cluster.trustification.rocks
 image:
   # Advisory correlation trial from https://github.com/guacsec/trustify/pull/3036.
-  # OpenShift builds from b2fe5454d2af6e0bdf975003de86690184049bb7 include the Cognito fix from PR #3038.
-  fullName: image-registry.openshift-image-registry.svc:5000/trustify/trustd-pr3036@sha256:f892ec97ef182fbea8e240fefbf3650311c614a777b61475a2a1887b8a6f4ebc
+  # OpenShift builds from a7ab711bf958e69f40bfdd5bf57e8adb51880f1f include the Cognito fix from PR #3038.
+  fullName: image-registry.openshift-image-registry.svc:5000/trustify/trustd-pr3036@sha256:d8518e9bf81fd597e1d3ed9046b0770ab7a25637cb4606d2f427a4cc34386c92
 openshift:
   enabled: true
   useServiceCa: true
