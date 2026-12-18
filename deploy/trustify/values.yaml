@@ -76,7 +76,7 @@ modules:
   migrateDatabase:
     enabled: true
   server:
-    replicas: 2
+    replicas: 0
     # Per API instance; measure RDS memory and queue throughput when tuning.
     extraEnv:
       - name: TRUSTD_CORRELATION_WORKERS
@@ -88,6 +88,7 @@ modules:
     resources:
       requests: {cpu: "1", memory: 10Gi}
   importer:
+    replicas: 0
     concurrency: 1
     resources:
       requests: {cpu: "1", memory: 4Gi}
